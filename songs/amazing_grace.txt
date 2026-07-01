@@ -1,0 +1,22 @@
+title: Amazing Grace
+artist: Traditional
+key: G
+scroll: 14
+
+[Verse 1]
+A[G]mazing [G7]grace how [C]sweet the [G]sound
+That [G]saved a [Em]wretch like [D]me
+I [G]once was [G7]lost but [C]now am [G]found
+Was [Em]blind but [D]now I [G]see
+
+[Verse 2]
+'Twas [G]grace that [G7]taught my [C]heart to [G]fear
+And [G]grace my [Em]fears re[D]lieved
+How [G]precious [G7]did that [C]grace ap[G]pear
+The [Em]hour I [D]first be[G]lieved
+
+[Verse 3]
+Through [G]many [G7]dangers [C]toils and [G]snares
+I [G]have al[Em]ready [D]come
+'Tis [G]grace hath [G7]brought me [C]safe thus [G]far
+And [Em]grace will [D]lead me [G]home

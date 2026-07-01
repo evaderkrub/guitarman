@@ -1,0 +1,16 @@
+title: Scarborough Fair
+artist: Traditional
+key: Am
+scroll: 12
+
+[Verse 1]
+Are you [Am]going to [G]Scarborough [Am]Fair?
+[C]Parsley, [Am]sage, rose[C]mary and [Am]thyme
+Re[Am]member [C]me to [D]one who lives [Am]there
+[Am]She once [G]was a true love of [Am]mine
+
+[Verse 2]
+Tell her to [Am]make me a [G]cambric [Am]shirt
+[C]Parsley, [Am]sage, rose[C]mary and [Am]thyme
+With[Am]out no [C]seam nor [D]needle[Am]work
+[Am]Then she'll [G]be a true love of [Am]mine

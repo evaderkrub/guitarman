@@ -1,0 +1,7 @@
+# A setlist that mixes USB songs (from /songs) with a baked-in ROM song.
+name: Practice Set
+dwell: 5            # seconds between songs; 0 = immediate, hold = wait for a tap
+
+scarborough_fair.txt   # USB song
+red_river_valley       # ROM song (baked in) - resolves by name
+wildwood_flower.txt    # USB song

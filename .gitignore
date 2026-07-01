@@ -1,0 +1,14 @@
+build/
+*.elf
+*.uf2
+*.bin
+.vscode/
+
+# Dropbox conflict/temp files
+*.tmp
+*.tmp.*
+*.sb-*
+
+# Reference chord-chart art kept locally, not published (may be copyrighted)
+songs/*.pdf
+songs/*.png
