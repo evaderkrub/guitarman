@@ -1,5 +1,9 @@
 # AGENTS.md — working in the GuitarMan repo
 
+Before changing code, read `wilibsp/AGENTS.md` completely through EOF. If a
+tool truncates it, continue reading in chunks until EOF; it is the governing
+FreeWili 2 BSP contract for this application.
+
 Guidance for AI coding agents (and humans) contributing to GuitarMan. Read this
 before making changes.
 
