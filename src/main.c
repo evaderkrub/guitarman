@@ -8,10 +8,15 @@
 #include "storage/song_store.h"
 #include "lvgl.h"
 
+static void restore_lvgl_screen(void) {
+    lv_obj_invalidate(lv_screen_active());
+    lv_refr_now(NULL);
+}
+
 int main(void) {
     board_init();
     fw2_app_recovery_init();
-    fw2_app_about_use_lcd();
+    fw2_app_about_use_lcd_restore(restore_lvgl_screen);
     DIAG("\n=== GuitarMan M3 boot ===\n");
 
     st7796_init();
