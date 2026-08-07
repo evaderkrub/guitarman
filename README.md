@@ -57,6 +57,15 @@ companion `sensorview` project. Touch adds the PCAL6524 IO-expander + I2C1.
 
 ## Build, flash, test
 
+### App contract
+
+GuitarMan is a versioned FreeWili 2 `/apps/` image built against the pinned
+`wilibsp` submodule. It runs from PSRAM with an SRAM bootstrap and never writes
+DISPLAY QSPI flash. Install the generated UF2 with `tools/flash.ps1`; that
+script invokes the BSP installer rather than OpenOCD flash programming. Holding
+HOME for five seconds returns to the recovery loader, and holding PAGE for five
+seconds shows the on-device About screen with the app version and repository.
+
 > Tooling: Windows PowerShell + the Raspberry Pi Pico VS Code extension
 > toolchain (`~/.pico-sdk`, SDK 2.2.0). No serial stdio — diagnostics are over
 > **SEGGER RTT** (USB is host-mode).

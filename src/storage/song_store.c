@@ -4,9 +4,9 @@
 #include "catalog/song_catalog.h"
 #include "catalog/playlist.h"
 #include "songfmt/song_parse.h"
-#include "platform/ioexp_pcal6524.h"
+#include "fw2.h"
 #include "platform/diag.h"
-#include "usb_msc.h"
+#include "usbhost/usb_msc.h"
 #include "ff.h"
 #include "pico/stdlib.h"
 #include <string.h>
@@ -88,7 +88,7 @@ static void rebuild(void) {
 }
 
 void song_store_boot(void) {
-    ioexp_hub_power(true);
+    ioexp_usb_pwr(true);
     usb_msc_init();
     absolute_time_t deadline = make_timeout_time_ms(1500);
     while (!usb_msc_ready() && absolute_time_diff_us(get_absolute_time(), deadline) > 0) {

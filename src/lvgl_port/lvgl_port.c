@@ -1,7 +1,6 @@
 // src/lvgl_port/lvgl_port.c — binds LVGL v9 to the ST7796 panel + FT6336 touch.
 #include "lvgl_port/lvgl_port.h"
-#include "display/st7796.h"
-#include "touch/ft6336.h"
+#include "fw2.h"
 #include "pico/stdlib.h"
 #include "lvgl.h"
 
@@ -17,13 +16,20 @@ static uint32_t tick_get_cb(void) {
     return to_ms_since_boot(get_absolute_time());
 }
 
+static lv_display_t *s_pending_display;
+
+static void flush_done(void) {
+    lv_display_flush_ready(s_pending_display);
+}
+
 static void flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map) {
     int w = area->x2 - area->x1 + 1;
     int h = area->y2 - area->y1 + 1;
     // Panel wants big-endian RGB565; LVGL renders little-endian. Swap in place.
     lv_draw_sw_rgb565_swap(px_map, (uint32_t)w * h);
-    st7796_flush_area(area->x1, area->y1, area->x2, area->y2, (const uint16_t *)px_map);
-    lv_display_flush_ready(disp);
+    s_pending_display = disp;
+    st7796_flush_async(area->x1, area->y1, area->x2, area->y2,
+                       (const uint16_t *)px_map, flush_done);
 }
 
 void lvgl_port_init(void) {
@@ -38,9 +44,8 @@ void lvgl_port_init(void) {
 
 static void touch_read_cb(lv_indev_t *indev, lv_indev_data_t *data) {
     (void)indev;
-    uint16_t x = 0, y = 0; bool pressed = false;
-    ft6336_read(&x, &y, &pressed);
-    if (pressed) {
+    uint16_t x = 0, y = 0;
+    if (ft6336_poll(&x, &y)) {
         data->point.x = x;
         data->point.y = y;
         data->state = LV_INDEV_STATE_PRESSED;

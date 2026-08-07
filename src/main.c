@@ -1,10 +1,7 @@
 // src/main.c — GuitarMan M2a: touch selector + scrolling perform screen.
-#include "pico/stdlib.h"
-#include "platform/board.h"
+#include "fw2.h"
 #include "platform/diag.h"
-#include "platform/ioexp_pcal6524.h"
-#include "display/st7796.h"
-#include "touch/ft6336.h"
+#include "pico/stdlib.h"
 #include "lvgl_port/lvgl_port.h"
 #include "ui/ui_nav.h"
 #include "ui/ui_perform.h"
@@ -13,9 +10,9 @@
 
 int main(void) {
     board_init();
+    fw2_app_recovery_init();
+    fw2_app_about_use_lcd();
     DIAG("\n=== GuitarMan M3 boot ===\n");
-
-    if (!ioexp_init()) DIAG("ioexp: init FAILED\n");   // I2C1 up + release screen/touch reset
 
     st7796_init();
     st7796_fill_screen(0x0000);
@@ -31,6 +28,7 @@ int main(void) {
     board_backlight_set(1);         // backlight on AFTER first frame
 
     while (true) {
+        fw2_app_recovery_task();
         ui_perform_tick();          // inert unless the perform screen is active
         ui_nav_poll_storage();      // service USB host + refresh selector on hot-plug
         lv_timer_handler();

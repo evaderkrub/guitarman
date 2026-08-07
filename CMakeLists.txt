@@ -3,12 +3,25 @@ cmake_minimum_required(VERSION 3.13)
 # FreeWili 2 board header (PICO_RP2350A=0 -> RP2350B / 48 GPIO, 16MB flash).
 # build.ps1 must NOT pass -DPICO_BOARD (would override this with pico2).
 set(PICO_BOARD freewili2 CACHE STRING "Board type")
-list(APPEND PICO_BOARD_HEADER_DIRS "${CMAKE_CURRENT_LIST_DIR}/src/boards")
+list(APPEND PICO_BOARD_HEADER_DIRS "${CMAKE_CURRENT_LIST_DIR}/wilibsp/bsp/boards")
+set(PICO_PIO_USB_PATH "${CMAKE_CURRENT_LIST_DIR}/wilibsp/bsp/third_party/Pico-PIO-USB")
 
-include(pico_sdk_import.cmake)
+include(wilibsp/pico_sdk_import.cmake)
 
 project(guitarman C CXX ASM)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
 pico_sdk_init()
+add_subdirectory(wilibsp/bsp)
+
+# GuitarMan uses the BSP's native USB-MSC stack. Do not link the optional
+# PIO-USB host backend as well: TinyUSB exports the same hcd_init symbol for
+# both backends. The BSP remains available for every other shared driver.
+get_target_property(FW2_BSP_INTERFACE_LIBS freewili2_bsp INTERFACE_LINK_LIBRARIES)
+list(REMOVE_ITEM FW2_BSP_INTERFACE_LIBS tinyusb_pico_pio_usb)
+set_property(TARGET freewili2_bsp PROPERTY INTERFACE_LINK_LIBRARIES "${FW2_BSP_INTERFACE_LIBS}")
+get_target_property(FW2_BSP_SOURCES freewili2_bsp SOURCES)
+list(FILTER FW2_BSP_SOURCES EXCLUDE REGEX ".*/hcd_pio_usb\\.c$")
+set_property(TARGET freewili2_bsp PROPERTY SOURCES "${FW2_BSP_SOURCES}")
 
 # --- LVGL (point it at our lv_conf.h) ---
 set(LV_CONF_PATH ${CMAKE_CURRENT_LIST_DIR}/src/lvgl_port/lv_conf.h CACHE STRING "" FORCE)
@@ -19,12 +32,6 @@ file(GLOB ROM_SONG_SRCS CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/src/songs_ro
 
 add_executable(guitarman
     src/main.c
-    src/platform/board.c
-    src/platform/backlight_pwm.c
-    src/platform/ioexp_pcal6524.c
-    src/display/st7796.c
-    src/display/font5x7.c
-    src/touch/ft6336.c
     src/lvgl_port/lvgl_port.c
     src/songfmt/song_parse.c
     src/ui/transport.c
@@ -37,39 +44,22 @@ add_executable(guitarman
     src/catalog/setlist.c
     src/catalog/song_catalog.c
     src/storage/song_store.c
-    src/storage/diskio.c
-    src/storage/fatfs/ff.c
-    src/storage/fatfs/ffunicode.c
-    src/storage/fatfs/ffsystem.c
-    src/usb/usb_core.c
-    src/usb/usb_hcd.c
-    src/usb/usb_hub.c
-    src/usb/usb_msc.c
-    src/usb/usb_parse.c
     ${ROM_SONG_SRCS}
-    third_party/segger_rtt/SEGGER_RTT.c
-    third_party/segger_rtt/SEGGER_RTT_printf.c
 )
 
-target_include_directories(guitarman PRIVATE src src/lvgl_port src/songfmt src/ui src/touch src/songs_rom src/catalog src/storage src/storage/fatfs src/usb third_party/segger_rtt)
+target_include_directories(guitarman PRIVATE src src/lvgl_port src/songfmt src/ui src/songs_rom src/catalog src/storage)
 target_compile_definitions(guitarman PRIVATE BUFFER_SIZE_UP=4096 PICO_BUILD=1)
 
 target_link_libraries(guitarman PRIVATE
-    pico_stdlib
-    hardware_clocks
-    hardware_gpio
-    hardware_spi
-    hardware_dma
-    hardware_irq
-    hardware_pwm
-    hardware_i2c
-    hardware_resets
+    freewili2_bsp
     lvgl
 )
 
 pico_enable_stdio_usb(guitarman 0)
 pico_enable_stdio_uart(guitarman 0)
-# Run from flash (XIP): LVGL .text is too large to copy into the 520KB SRAM. SPI1
-# (display) is independent of the QSPI XIP bus, so there is no bus contention.
-pico_set_binary_type(guitarman default)
-pico_add_extra_outputs(guitarman)
+# LVGL exceeds the SRAM-only /apps image budget. The fw2_psram_app wrapper
+# keeps its bootstrap in SRAM and puts the application image in live PSRAM.
+fw2_psram_app(guitarman
+    VERSION 001
+    DESCRIPTION "Touch-controlled guitar karaoke with scrolling songs"
+    REPOSITORY "https://github.com/freewili/guitarman")
